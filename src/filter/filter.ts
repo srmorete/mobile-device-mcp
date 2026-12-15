@@ -205,8 +205,14 @@ function shouldFilter(node: AndroidNode, insideWebView: boolean): boolean {
   return false;
 }
 
+function hasCdpNodes(node: AndroidNode): boolean {
+  return (node.children ?? []).some((c) => c.source === "webview" || hasCdpNodes(c));
+}
+
+// The native nodes under a WebView are only redundant when CDP supplied the
+// page. Without it (debugging disabled) they are the only copy of the content.
 function isWebViewContainer(node: AndroidNode): boolean {
-  return node.className === "android.webkit.WebView";
+  return node.className === "android.webkit.WebView" && hasCdpNodes(node);
 }
 
 // --- 5.6 Tree Flattening ---

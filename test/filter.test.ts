@@ -564,7 +564,30 @@ describe("containment dedup", () => {
 // --- WebView filtering ---
 
 describe("webview filtering", () => {
-  test("native element inside WebView container is filtered", () => {
+  test("native element inside WebView container is filtered when CDP supplied the page", () => {
+    const result = filterUITree(
+      tree([
+        androidNode({
+          className: "android.webkit.WebView",
+          bounds: { left: 0, top: 0, right: 1080, bottom: 1920 },
+          children: [
+            androidNode({
+              text: "Native inside webview",
+              bounds: { left: 10, top: 10, right: 200, bottom: 50 },
+            }),
+            androidNode({
+              text: "From CDP",
+              source: "webview",
+              bounds: { left: 10, top: 60, right: 200, bottom: 100 },
+            }),
+          ],
+        }),
+      ]),
+    );
+    expect(result.find((e) => e.text === "Native inside webview")).toBeUndefined();
+  });
+
+  test("native element inside WebView container is kept when CDP supplied nothing", () => {
     const result = filterUITree(
       tree([
         androidNode({
@@ -579,7 +602,7 @@ describe("webview filtering", () => {
         }),
       ]),
     );
-    expect(result.find((e) => e.text === "Native inside webview")).toBeUndefined();
+    expect(result.find((e) => e.text === "Native inside webview")).toBeDefined();
   });
 
   test("webview-sourced element inside WebView is kept", () => {
