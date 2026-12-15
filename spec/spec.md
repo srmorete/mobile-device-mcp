@@ -990,7 +990,7 @@ A node is filtered out (skipped) if ANY of these conditions is true:
 
 3. **Zero size:** Bounds are null OR width (`right - left`) is ≤ 0 OR height (`bottom - top`) is ≤ 0.
 
-**WebView container detection:** A node with `className === "android.webkit.WebView"` marks the start of a WebView subtree. All descendants inherit the `insideWebView` context.
+**WebView container detection:** A node with `className === "android.webkit.WebView"` that has at least one `source: "webview"` descendant marks the start of a WebView subtree. Without one (CDP unavailable, e.g. WebView debugging disabled) the native descendants are the only copy of the page and are kept. All descendants inherit the `insideWebView` context.
 
 **Visibility check** (applied during element conversion, not filtering):
 An element is `visible: true` if its center point is within screen bounds:
